@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>F-FDevs</title>
+  <meta name="description" content="F&F Devs, for open-source projects" />
+  
+  <link rel="icon" type="image/png" href="favicon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #09090b;
+      --fg: #f4f4f5;
+      --muted: #a1a1aa;
+      --line: #27272a;
+      --line-hover: #52525b;
+      --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, monospace;
+      --accent-blue: #0ea5e9;
+      --accent-green: #10b981;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    html { 
+      scroll-behavior: smooth; 
+      background-color: var(--bg);
+    }
+    
+    body {
+      background-color: var(--bg);
+      background-image: 
+        linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      background-position: center top;
+      color: var(--fg);
+      font-family: var(--font-sans);
+      font-size: 17px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; transition: all 0.2s ease; }
+    .wrap { max-width: 860px; margin: 0 auto; padding: 0 32px; }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+      will-change: opacity, transform;
+    }
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    
+    .reveal-delay {
+      transition-delay: 0.1s;
+    }
+
+    header {
+      padding: 24px 0;
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      background: var(--bg);
+      z-index: 10;
+    }
+    .header-inner {
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-weight: 700;
+      font-size: 1.25rem;
+      letter-spacing: -.02em;
+    }
+    .logo:hover { opacity: 0.8; }
+    .logo img {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      object-fit: cover;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.1);
+      transition: transform 0.3s ease;
+    }
+    .logo:hover img { transform: scale(1.05); }
+    
+    nav { display: flex; gap: 32px; font-size: 15px; color: var(--muted); font-weight: 500; }
+    nav a { position: relative; }
+    nav a:hover { color: var(--fg); }
+    nav a::after {
+      content: '';
+      position: absolute;
+      width: 0; height: 1px;
+      bottom: -4px; left: 0;
+      background: var(--fg);
+      transition: width 0.3s ease;
+    }
+    nav a:hover::after { width: 100%; }
+
+    .hero { padding: 100px 0 80px; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--muted);
+      letter-spacing: .05em;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .eyebrow::before {
+      content: '';
+      display: block;
+      width: 24px; height: 1px;
+      background: var(--accent-green);
+    }
+    
+    .hero h1 {
+      font-size: clamp(40px, 6vw, 64px);
+      font-weight: 700;
+      letter-spacing: -.04em;
+      line-height: 1.05;
+      margin-bottom: 24px;
+      color: #ffffff;
+    }
+    
+    .hero p {
+      color: var(--muted);
+      font-size: 20px;
+      max-width: 580px;
+      margin-bottom: 40px;
+      line-height: 1.5;
+    }
+    
+    .hero-links { display: flex; gap: 32px; font-size: 16px; font-weight: 500; }
+    .hero-links a { 
+      display: flex; align-items: center; gap: 6px;
+      border-bottom: 1px solid var(--line-hover); 
+      padding-bottom: 4px; 
+    }
+    .hero-links a:hover { border-color: var(--fg); color: #fff; }
+    .hero-links a svg { transition: transform 0.2s ease; }
+    .hero-links a:hover svg { transform: translateX(4px); }
+
+    section { padding: 80px 0; border-top: 1px solid var(--line); scroll-margin-top: 96px; }
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--muted);
+      letter-spacing: .05em;
+      margin-bottom: 40px;
+      text-transform: uppercase;
+    }
+
+    .repos { display: flex; flex-direction: column; }
+    .repo {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px 24px;
+      padding: 28px 0;
+      border-bottom: 1px solid var(--line);
+      align-items: baseline;
+      position: relative;
+      transition: padding-left 0.2s ease, border-color 0.2s ease, opacity 0.6s ease-out, transform 0.6s ease-out;
+    }
+    .repo::before {
+      content: '→';
+      position: absolute;
+      left: -20px;
+      top: 28px;
+      color: var(--muted);
+      opacity: 0;
+      transition: all 0.2s ease;
+      font-family: var(--font-mono);
+    }
+    .repo:hover {
+      padding-left: 16px;
+      border-color: var(--line-hover);
+    }
+    .repo:hover::before { opacity: 1; left: -16px; color: var(--fg); }
+    
+    .repo-name { font-weight: 600; font-size: 19px; letter-spacing: -.01em; color: var(--fg); }
+    .repo:hover .repo-name { text-decoration: underline; text-underline-offset: 4px; }
+    
+    .repo-desc { color: var(--muted); font-size: 16px; grid-column: 1 / -1; margin-top: 4px; }
+    
+    .repo-meta {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--muted);
+      white-space: nowrap;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .repo-meta span { display: flex; align-items: center; gap: 6px; }
+
+    .members {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 32px;
+    }
+    .member { 
+      display: flex; align-items: center; gap: 14px; 
+      font-size: 16px; font-weight: 500; 
+      transition: transform 0.2s ease, opacity 0.6s ease-out;
+    }
+    .member:hover { transform: translateY(-2px); text-decoration: none; }
+    .member:hover .member-name { text-decoration: underline; text-underline-offset: 4px; color: var(--fg); }
+    
+    .member-avatar-wrap {
+      position: relative;
+      width: 44px; height: 44px;
+    }
+    .member img {
+      width: 100%; height: 100%; border-radius: 50%;
+      filter: grayscale(1) contrast(1.2); 
+      transition: all 0.3s ease;
+      background: var(--line);
+    }
+    .member:hover img { 
+      filter: grayscale(0); 
+      box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--line-hover); 
+    }
+
+    .about p { color: var(--muted); margin-bottom: 20px; max-width: 720px; font-size: 18px; }
+    .about p:last-child { margin-bottom: 0; }
+    .about a { color: var(--fg); border-bottom: 1px solid var(--line-hover); }
+    .about a:hover { border-color: var(--fg); color: #fff; }
+
+    footer {
+      padding: 40px 0;
+      border-top: 1px solid var(--line);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--muted);
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      align-items: center;
+    }
+    .footer-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-green); display: inline-block; margin-right: 8px; }
+    footer a:hover { color: var(--fg); text-decoration: underline; text-underline-offset: 4px; }
+
+    .empty { color: var(--muted); font-family: var(--font-mono); font-size: 14px; }
+    .loading-pulse { animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+    @media (max-width: 640px) {
+      .wrap { padding: 0 24px; }
+      .hero { padding: 64px 0 48px; }
+      .repo { grid-template-columns: 1fr; }
+      .repo-meta { grid-column: 1; margin-top: 12px; }
+      .repo::before { display: none; }
+      .repo:hover { padding-left: 0; border-color: var(--line-hover); background: rgba(255,255,255,0.02); padding: 28px 16px; margin: 0 -16px; border-radius: 8px; }
+      nav { gap: 20px; font-size: 14px; }
+      .logo span { display: none; }
+      .logo img { width: 38px; height: 38px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="wrap header-inner">
+      <a class="logo" href="#">
+        <img src="favicon.png" alt="F-FDevs Logo" />
+        F-FDevs
+      </a>
+      
+      <nav>
+        <a href="#projects">projects</a>
+        <a href="#members">members</a>
+        <a href="#about">about</a>
+        <a href="https://github.com/F-FDevs" target="_blank" rel="noopener">github ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" style="border-top: 0;">
+      <div class="eyebrow reveal">open-source collective</div>
+      <h1 class="reveal reveal-delay">We build small,<br>cool things</h1>
+      <p class="reveal reveal-delay">F&FDevs is a group of developers shipping open-source tools and experiments. Everything is public on GitHub <3.</p>
+      
+      <div class="hero-links reveal reveal-delay">
+        <a href="#projects">
+          See projects
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </a>
+        <a href="https://github.com/F-FDevs" target="_blank" rel="noopener">
+          Join on GitHub
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+        </a>
+      </div>
+    </section>
+
+    <section id="projects">
+      <div class="section-label reveal">// projects</div>
+      <div id="repos" class="repos">
+        <p class="empty loading-pulse">Fetching repositories...</p>
+      </div>
+    </section>
+
+    <section id="members">
+      <div class="section-label reveal">// members</div>
+      <div id="members-list" class="members">
+        <p class="empty loading-pulse">Fetching team members...</p>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="section-label reveal">// about</div>
+      <div class="about reveal">
+        <p>F&FDevs is a organization for people to upload open-source MIT-Licence based projects on</p>
+        <p>Find us on <a href="https://github.com/F-FDevs" target="_blank" rel="noopener">GitHub</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <div class="wrap">
+    <footer>
+      <span><span class="footer-dot"></span>© <span id="year"></span> F-FDevs</span>
+      <span><a href="https://flowmination.com">flowmination.com</a></span>
+    </footer>
+  </div>
+
+  <script>
+    const ORG = "F-FDevs";
+    const reposEl = document.getElementById("repos");
+    const membersEl = document.getElementById("members-list");
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    const escapeHtml = (s) => s.replace(/[&<>"']/g, c => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+
+    const timeAgo = (d) => {
+      const days = Math.floor((Date.now() - new Date(d)) / 86400000);
+      if (days < 1) return "today";
+      if (days < 30) return days + "d ago";
+      if (days < 365) return Math.floor(days / 30) + "mo ago";
+      return Math.floor(days / 365) + "y ago";
+    };
+
+    async function get(url) {
+      const r = await fetch(url);
+      if (!r.ok) throw new Error(r.status);
+      return r.json();
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('active');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.1,
+      rootMargin: "0px 0px -40px 0px"
+    });
+
+    function observeElements() {
+      document.querySelectorAll('.reveal, .repo, .member').forEach(el => {
+        if (!el.classList.contains('active')) {
+          observer.observe(el);
+        }
+      });
+    }
+
+    observeElements();
+
+    async function loadRepos() {
+      try {
+        const repos = (await get(`https://api.github.com/orgs/${ORG}/repos?sort=updated&per_page=100`))
+          .filter(r => !r.fork);
+
+        if (!repos.length) {
+          reposEl.innerHTML = `<p class="empty">No public repos yet.</p>`;
+          return;
+        }
+
+        reposEl.innerHTML = repos.map((repo, index) => {
+          const desc = repo.description ? escapeHtml(repo.description) : "No description.";
+          const lang = repo.language ? escapeHtml(repo.language) : "—";
+          const delay = Math.min(index * 50, 300); 
+          return `
+            <a class="repo reveal" style="transition-delay: ${delay}ms" href="${repo.html_url}" target="_blank" rel="noopener">
+              <span class="repo-name">${escapeHtml(repo.name)}</span>
+              <span class="repo-meta">
+                <span>${lang}</span>
+                <span>★ ${repo.stargazers_count}</span>
+                <span>${timeAgo(repo.pushed_at)}</span>
+              </span>
+              <span class="repo-desc">${desc}</span>
+            </a>`;
+        }).join("");
+        
+        observeElements();
+      } catch (e) {
+        reposEl.innerHTML = `<p class="empty">Couldn't load repos (${e.message}).</p>`;
+      }
+    }
+
+    async function loadMembers() {
+      try {
+        const members = await get(`https://api.github.com/orgs/${ORG}/public_members`);
+        if (!members.length) {
+          membersEl.innerHTML = `<p class="empty">No public members yet.</p>`;
+          return;
+        }
+        membersEl.innerHTML = members.map((m, index) => {
+          const delay = Math.min(index * 50, 300);
+          return `
+          <a class="member reveal" style="transition-delay: ${delay}ms" href="${m.html_url}" target="_blank" rel="noopener">
+            <div class="member-avatar-wrap">
+              <img src="${m.avatar_url}" alt="" loading="lazy" />
+            </div>
+            <span class="member-name">${escapeHtml(m.login)}</span>
+          </a>`;
+        }).join("");
+        
+        observeElements();
+      } catch {
+        membersEl.innerHTML = `<p class="empty">Couldn't load members.</p>`;
+      }
+    }
+
+    loadRepos();
+    loadMembers();
+  </script>
+</body>
+</html>
